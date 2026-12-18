@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Couvertures et photos d'Open Library
+    remotePatterns: [new URL("https://covers.openlibrary.org/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {

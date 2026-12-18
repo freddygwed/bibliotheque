@@ -52,7 +52,10 @@ Grand écran (1280 px) : quatre colonnes de livres, thèmes toujours visibles à
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+Dans `.env.local`, renseigner `OPEN_LIBRARY_CONTACT` avec une adresse e-mail : Open Library demande aux applications de s'identifier. Cette variable est lue uniquement par le serveur.
 
 L'application est disponible sur http://localhost:3000. La commande `npm run build` vérifie la compilation de production.

@@ -101,9 +101,9 @@ Les styles de base visent le petit écran (*mobile-first*), puis s'enrichissent 
 
 ## Captures d'écran
 
-| Mobile | Tablette | Desktop |
-| --- | --- | --- |
-| ![Accueil sur petit écran : une colonne](docs/mobile.jpg) | ![Accueil sur tablette : deux colonnes](docs/tablette.jpg) | ![Accueil sur grand écran : quatre colonnes et thèmes à gauche](docs/desktop.jpg) |
+| Mobile | Tablette | Desktop | Score ecoindex
+| --- | --- | --- | --- |
+| ![Accueil sur petit écran : une colonne](docs/mobile.jpg) | ![Accueil sur tablette : deux colonnes](docs/tablette.jpg) | ![Accueil sur grand écran : quatre colonnes et thèmes à gauche](docs/desktop.jpg) |![score ecoindex](docs/ecoindex.png) |
 
 ## Usage de l'IA
 

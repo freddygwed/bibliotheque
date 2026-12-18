@@ -5,9 +5,10 @@ import { THEMES, type Theme } from "@/lib/themes";
 
 interface ThemePickerProps {
   current: Theme;
+  languageCode?: string; // langue à conserver en changeant de thème
 }
 
-export default function ThemePicker({ current }: ThemePickerProps) {
+export default function ThemePicker({ current, languageCode }: ThemePickerProps) {
   const [open, setOpen] = useState(false); // état de la liste sous lg
 
   return (
@@ -35,7 +36,7 @@ export default function ThemePicker({ current }: ThemePickerProps) {
           return (
             <li key={theme.slug}>
               <Link
-                href={`/?theme=${theme.slug}`}
+                href={`/?theme=${theme.slug}${languageCode ? `&langue=${languageCode}` : ""}`}
                 aria-current={active ? "true" : undefined}
                 className={`flex min-h-11 items-center rounded-md border px-4 ${
                   active

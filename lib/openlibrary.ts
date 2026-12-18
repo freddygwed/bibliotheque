@@ -26,6 +26,8 @@ interface SearchResponse {
     author_name?: string[];
     cover_i?: number;
     first_publish_year?: number;
+    // Présent seulement si on le demande : l'édition dans la langue choisie
+    editions?: { docs: { key: string; title?: string; cover_i?: number }[] };
   }[];
 }
 
@@ -35,6 +37,16 @@ interface WorkResponse {
   description?: ApiText;
   subjects?: string[];
   authors?: { author: { key: string } }[];
+}
+
+interface EditionResponse {
+  title?: string;
+  covers?: number[];
+  description?: ApiText;
+  publishers?: string[];
+  publish_date?: string; // texte libre : "January 1, 1975", "2016-02-08"…
+  number_of_pages?: number;
+  works?: { key: string }[];
 }
 
 interface AuthorResponse {
@@ -53,6 +65,7 @@ export interface BookSummary {
   authors: string[];
   year?: number;
   coverId?: number;
+  editionId?: string; // édition dans la langue choisie, s'il y a un filtre
 }
 
 // Une page de résultats
@@ -67,6 +80,17 @@ export interface Book {
   description?: string;
   subjects: string[];
   authorIds: string[];
+  coverId?: number;
+}
+
+// Publication précise d'un livre : traduction, réédition…
+export interface Edition {
+  id: string;
+  title: string;
+  description?: string;
+  publisher?: string;
+  year?: string;
+  pages?: number;
   coverId?: number;
 }
 
@@ -91,8 +115,8 @@ function toText(text?: ApiText): string | undefined {
 }
 
 // L'API utilise parfois -1 à la place d'un identifiant d'image
-function firstImage(ids: number[] = []): number | undefined {
-  return ids.find((id) => id > 0);
+function firstImage(ids: (number | undefined)[] = []): number | undefined {
+  return ids.find((id) => id !== undefined && id > 0);
 }
 
 // ---------- Accès à l'API ----------
@@ -113,11 +137,40 @@ async function fetchJSON<T>(path: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
-export async function getBooksByTheme(theme: string, page: number): Promise<BookPage> {
+// Recherche commune aux thèmes filtrés par langue et à la page de recherche
+async function fetchSearch(query: string, page: number, language?: string): Promise<BookPage> {
+  let q = query;
+  let fields = "key,title,author_name,cover_i,first_publish_year"; // uniquement les champs utilisés
+  if (language) {
+    q += ` language:${language}`; // exclut les livres sans édition dans cette langue
+    fields += ",editions,editions.key,editions.title,editions.cover_i";
+  }
+
+  const params = new URLSearchParams({ q, limit: String(PAGE_SIZE), page: String(page), fields });
+  const data = await fetchJSON<SearchResponse>(`/search.json?${params}`);
+
+  const books = (data?.docs ?? []).map((doc) => {
+    const edition = doc.editions?.docs[0];
+    return {
+      id: toId(doc.key),
+      title: edition?.title ?? doc.title, // titre traduit s'il existe
+      authors: doc.author_name ?? [],
+      year: doc.first_publish_year,
+      coverId: firstImage([edition?.cover_i, doc.cover_i]),
+      editionId: edition && toId(edition.key),
+    };
+  });
+  return { books, total: data?.numFound ?? 0 };
+}
+
+export async function getBooksByTheme(theme: string, page: number, language?: string): Promise<BookPage> {
   "use cache";
   cacheLife("days");
 
   if (!getTheme(theme)) return { books: [], total: 0 };
+  // /subjects ne filtre pas par langue : on passe alors par la recherche
+  if (language) return fetchSearch(`subject_key:${theme}`, page, language);
+
   const params = new URLSearchParams({
     limit: String(PAGE_SIZE),
     offset: String((page - 1) * PAGE_SIZE), // nombre de livres à sauter
@@ -134,26 +187,11 @@ export async function getBooksByTheme(theme: string, page: number): Promise<Book
   return { books, total: data?.work_count ?? 0 };
 }
 
-export async function searchBooks(query: string, page: number): Promise<BookPage> {
+export async function searchBooks(query: string, page: number, language?: string): Promise<BookPage> {
   "use cache";
   cacheLife("hours");
 
-  const params = new URLSearchParams({
-    q: query,
-    limit: String(PAGE_SIZE),
-    page: String(page),
-    fields: "key,title,author_name,cover_i,first_publish_year", // uniquement les champs utilisés
-  });
-  const data = await fetchJSON<SearchResponse>(`/search.json?${params}`);
-
-  const books = (data?.docs ?? []).map((doc) => ({
-    id: toId(doc.key),
-    title: doc.title,
-    authors: doc.author_name ?? [],
-    year: doc.first_publish_year,
-    coverId: doc.cover_i,
-  }));
-  return { books, total: data?.numFound ?? 0 };
+  return fetchSearch(query, page, language);
 }
 
 // Renvoie null si le livre n'existe pas
@@ -172,6 +210,26 @@ export async function getBook(id: string): Promise<Book | null> {
     subjects: [...new Set(work.subjects)].slice(0, 8), // sans doublons, huit au maximum
     authorIds: work.authors?.map(({ author }) => toId(author.key)) ?? [],
     coverId: firstImage(work.covers),
+  };
+}
+
+// Renvoie null si l'édition n'existe pas ou n'appartient pas au livre demandé
+export async function getEdition(id: string, bookId: string): Promise<Edition | null> {
+  "use cache";
+  cacheLife("days");
+
+  if (!/^OL\d+M$/.test(id)) return null; // format des identifiants d'éditions
+  const edition = await fetchJSON<EditionResponse>(`/books/${id}.json`);
+  if (!edition?.title || !edition.works?.some((work) => toId(work.key) === bookId)) return null;
+
+  return {
+    id,
+    title: edition.title,
+    description: toText(edition.description),
+    publisher: edition.publishers?.[0],
+    year: toYear(edition.publish_date),
+    pages: edition.number_of_pages,
+    coverId: firstImage(edition.covers),
   };
 }
 

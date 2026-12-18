@@ -7,6 +7,9 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book }: BookCardProps) {
+  // L'édition est transmise à la fiche pour y garder le titre traduit
+  const href = `/livre/${book.id}${book.editionId ? `?edition=${book.editionId}` : ""}`;
+
   return (
     // Couverture à gauche du texte, puis au-dessus à partir de lg
     <article className="relative flex h-full gap-4 rounded-md border border-gray-300 p-3 hover:border-gray-500 lg:flex-col">
@@ -21,7 +24,7 @@ export default function BookCard({ book }: BookCardProps) {
       <div className="min-w-0 wrap-break-word">
         <h3 className="font-semibold">
           {/* after:absolute after:inset-0 : toute la carte devient cliquable */}
-          <Link href={`/livre/${book.id}`} className="after:absolute after:inset-0">
+          <Link href={href} className="after:absolute after:inset-0">
             {book.title}
           </Link>
         </h3>

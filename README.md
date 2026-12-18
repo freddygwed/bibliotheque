@@ -17,8 +17,9 @@ Les données proviennent d'[Open Library](https://openlibrary.org/developers/api
 | Endpoint | Utilisation | Page |
 | --- | --- | --- |
 | `/subjects/{theme}.json` | Livres d'un thème | `/` |
-| `/search.json` | Recherche par titre ou auteur | `/recherche?q=` |
+| `/search.json` | Recherche par titre ou auteur, filtre par langue | `/recherche?q=` et `/?langue=` |
 | `/works/{id}.json` | Description et sujets d'un livre | `/livre/[id]` |
+| `/books/{id}.json` | Édition dans la langue choisie | `/livre/[id]?edition=` |
 | `/authors/{id}.json` | Nom et biographie d'un auteur | `/auteur/[id]` |
 
 ### Parcours utilisateur principal

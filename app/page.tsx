@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import BookGrid from "@/components/BookGrid";
+import SearchForm from "@/components/SearchForm";
 import ThemePicker from "@/components/ThemePicker";
 import { getBooksByTheme } from "@/lib/openlibrary";
 import { getTheme, THEMES } from "@/lib/themes";
@@ -10,7 +11,12 @@ export default function HomePage({ searchParams }: HomeProps) {
   return (
     <>
       <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">Que lire ensuite ?</h1>
-      <p className="mt-2 mb-6 text-lg text-gray-600">Choisissez un thème et trouvez votre prochain livre.</p>
+      <p className="mt-2 mb-6 text-lg text-gray-600">
+        Cherchez un livre ou laissez-vous guider par un thème.
+      </p>
+      <div className="mb-8">
+        <SearchForm />
+      </div>
 
       {/* Le thème vient de l'URL, connue seulement à la requête : il faut une frontière Suspense */}
       <Suspense fallback={<p role="status">Chargement des livres…</p>}>

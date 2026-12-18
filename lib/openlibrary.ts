@@ -106,7 +106,11 @@ export async function getBooksByTheme(theme: string): Promise<BookSummary[]> {
 export async function searchBooks(query: string): Promise<BookSummary[]> {
   const text = query.trim().toLowerCase();
   if (!text) return [];
-  const data = { docs: MOCK_SEARCH.docs.filter((doc) => doc.title.toLowerCase().includes(text)) };
+  const data = {
+    docs: MOCK_SEARCH.docs.filter((doc) =>
+      [doc.title, ...(doc.author_name ?? [])].join(" ").toLowerCase().includes(text),
+    ),
+  };
 
   return data.docs.map((doc) => ({
     id: toId(doc.key),
